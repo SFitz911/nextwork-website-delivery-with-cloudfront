@@ -1,0 +1,20 @@
+$ PATH=/workspace/nextwork-portfolio/.venv/bin:$PATH TF_PLUGIN_CACHE_DIR=/workspace/nextwork-portfolio/tf-plugin-cache ./local-test.sh && python3 perf_compare.py
+
+Success! The configuration is valid.
+
+Apply complete! Resources: 10 added, 0 changed, 0 destroyed.
+bucket = "nextwork-three-tier-167e7607"
+cdn_domain = "pyrpor86x7lu5.cloudfront.net"
+distribution_arn = "arn:aws:cloudfront::123456789012:distribution/YQGOH8Q6UU7VH"
+distribution_id = "YQGOH8Q6UU7VH"
+PASS: CloudFront serves index.html by default
+PASS: viewers are redirected to HTTPS
+PASS: origin is the S3 bucket via OAC
+PASS: bucket blocks all public access
+PASS: bucket policy: only this distribution may GetObject
+PASS: website files uploaded (['config.js', 'index.html', 'script.js', 'style.css'])
+ALL 6 CHECKS PASSED
+origin direct: 55.4 ms/request   via cache: 7.0 ms/request   speed-up: 8.0x
+PASS: cached edge beats the origin on repeat requests
+
+[exit code 0]

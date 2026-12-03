@@ -1,0 +1,86 @@
+=== REAL AWS RUN: nextwork-website-delivery-with-cloudfront  2026-12-02 20:12 CST  region us-east-1 ===
+AMI (AL2023 latest via SSM): ami-000d209a4fc9822c4
+$ terraform init -input=false -no-color
+Initializing the backend...
+Initializing provider plugins...
+- Finding hashicorp/archive versions matching "~> 2.6"...
+- Finding hashicorp/aws versions matching "~> 5.70"...
+- Finding hashicorp/random versions matching "~> 3.6"...
+- Installing hashicorp/archive v2.8.1...
+- Installed hashicorp/archive v2.8.1 (signed by HashiCorp)
+- Installing hashicorp/aws v5.100.0...
+- Installed hashicorp/aws v5.100.0 (signed by HashiCorp)
+- Installing hashicorp/random v3.9.1...
+- Installed hashicorp/random v3.9.1 (signed by HashiCorp)
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+Terraform has been successfully initialized!
+$ terraform apply -auto-approve -input=false -no-color -var project_tag=nextwork-website-delivery-with-cloudfront
+random_id.suffix: Creating...
+random_id.suffix: Creation complete after 0s [id=FzBc_w]
+aws_cloudfront_origin_access_control.oac: Creating...
+aws_s3_bucket.site: Creating...
+aws_cloudfront_origin_access_control.oac: Creation complete after 1s [id=EODB07BZZX6MU]
+aws_s3_bucket.site: Creation complete after 1s [id=nextwork-three-tier-17305cff]
+aws_s3_object.site["index.html"]: Creating...
+aws_s3_bucket_public_access_block.site: Creating...
+aws_s3_object.site["script.js"]: Creating...
+aws_s3_object.site["config.js"]: Creating...
+aws_s3_object.site["style.css"]: Creating...
+aws_cloudfront_distribution.cdn: Creating...
+aws_s3_object.site["script.js"]: Creation complete after 0s [id=script.js]
+aws_s3_object.site["style.css"]: Creation complete after 0s [id=style.css]
+aws_s3_object.site["config.js"]: Creation complete after 0s [id=config.js]
+aws_s3_object.site["index.html"]: Creation complete after 0s [id=index.html]
+aws_s3_bucket_public_access_block.site: Creation complete after 0s [id=nextwork-three-tier-17305cff]
+Error: creating CloudFront Distribution: operation error CloudFront: CreateDistributionWithTags, https response error StatusCode: 403, RequestID: 6d133de1-79ba-494b-9e9b-57a28d1d054e, AccessDenied: Your account must be verified before you can add new CloudFront resources. To verify your account, please contact AWS Support (https://console.aws.amazon.com/support/home#/) and include this error message.
+  with aws_cloudfront_distribution.cdn,
+  on main.tf line 36, in resource "aws_cloudfront_distribution" "cdn":
+  36: resource "aws_cloudfront_distribution" "cdn" {
+$ terraform output -no-color
+bucket = "nextwork-three-tier-17305cff"
+$ python3 checks.py
+Traceback (most recent call last):
+  File "/workspace/nextwork-portfolio/learning/cloud-aws-data-serverless/website-delivery-with-cloudfront/checks.py", line 23, in <module>
+KeyError: 'distribution_id'
+$ ./real-extra.sh
+--- waiting for the distribution to finish deploying
+aws: [ERROR]: Waiter DistributionDeployed failed: An error occurred (NoSuchDistribution): Id format is invalid
+$ curl -sI https://null/   (request 1)
+time_total 0.018204s
+$ curl -sI https://null/   (request 2)
+time_total 0.016392s
+$ curl -sI https://null/   (request 3)
+time_total 0.017589s
+$ curl -sI http://null/   (HTTP should redirect to HTTPS)
+HTTP/1.1 500 Internal Server Error
+$ curl https://null/ | grep <title>
+$ curl -sI https://nextwork-three-tier-17305cff.s3.amazonaws.com/index.html   (direct S3 access should be denied)
+HTTP 403 (time_total 0.048465s)
+=== checks finished 20:12 CST ===
+=== TEARDOWN 2026-12-02 20:12 CST ===
+$ terraform destroy -auto-approve -input=false -no-color -var project_tag=nextwork-website-delivery-with-cloudfront
+aws_cloudfront_origin_access_control.oac: Destroying... [id=EODB07BZZX6MU]
+aws_s3_bucket_public_access_block.site: Destroying... [id=nextwork-three-tier-17305cff]
+aws_s3_object.site["config.js"]: Destroying... [id=config.js]
+aws_s3_object.site["style.css"]: Destroying... [id=style.css]
+aws_s3_object.site["script.js"]: Destroying... [id=script.js]
+aws_s3_object.site["index.html"]: Destroying... [id=index.html]
+aws_s3_object.site["script.js"]: Destruction complete after 0s
+aws_s3_object.site["config.js"]: Destruction complete after 0s
+aws_s3_object.site["index.html"]: Destruction complete after 0s
+aws_s3_object.site["style.css"]: Destruction complete after 0s
+aws_cloudfront_origin_access_control.oac: Destruction complete after 0s
+aws_s3_bucket_public_access_block.site: Destruction complete after 1s
+aws_s3_bucket.site: Destroying... [id=nextwork-three-tier-17305cff]
+aws_s3_bucket.site: Destruction complete after 0s
+random_id.suffix: Destroying... [id=FzBc_w]
+random_id.suffix: Destruction complete after 0s
+Destroy complete! Resources: 8 destroyed.
+$ terraform state list   (should be empty)
+$ aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=nextwork-website-delivery-with-cloudfront
+(the tagging API can still list just-terminated instances/volumes for a while; direct checks below are authoritative)
+$ live EC2 instances / volumes / VPCs tagged Project=nextwork-website-delivery-with-cloudfront (should be empty)
+=== teardown verified 20:12 CST ===
